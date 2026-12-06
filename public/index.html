@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudySync — Smart Exam &amp; Revision Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- Auth View -->
+  <section id="auth-view" class="auth-shell">
+    <div class="auth-hero">
+      <div class="brand-badge">StudySync</div>
+      <h1>Ace your exams without last-minute panic.</h1>
+      <p>
+        Turn overwhelming semester syllabi into a prioritized daily study queue. Combine
+        spaced-repetition urgency scoring, a built-in Pomodoro timer, and live readiness analytics.
+      </p>
+      <div class="hero-metrics">
+        <div class="hero-pill">
+          <strong>Priority Engine</strong>
+          <span>Urgency &amp; weightage</span>
+        </div>
+        <div class="hero-pill">
+          <strong>Pomodoro Sync</strong>
+          <span>Logs directly to SQL</span>
+        </div>
+        <div class="hero-pill">
+          <strong>Streak &amp; Readiness</strong>
+          <span>7-day analytics</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button id="tab-login" class="tab-btn active" type="button">Sign In</button>
+        <button id="tab-register" class="tab-btn" type="button">Create Account</button>
+      </div>
+
+      <form id="login-form" class="stack-form">
+        <div class="field">
+          <label for="login-email">Email</label>
+          <input id="login-email" type="email" required placeholder="student@university.edu" />
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" required placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+        <div class="divider"><span>or preview immediately</span></div>
+        <button id="demo-login-btn" type="button" class="btn btn-secondary btn-full">
+          Launch Demo Student Workspace
+        </button>
+      </form>
+
+      <form id="register-form" class="stack-form hidden">
+        <div class="field">
+          <label for="reg-name">Full Name</label>
+          <input id="reg-name" type="text" required minlength="2" placeholder="Jagrit Shaw" />
+        </div>
+        <div class="field">
+          <label for="reg-email">Email</label>
+          <input id="reg-email" type="email" required placeholder="student@university.edu" />
+        </div>
+        <div class="field">
+          <label for="reg-password">Password</label>
+          <input id="reg-password" type="password" required minlength="6" placeholder="At least 6 characters" />
+        </div>
+        <div class="field">
+          <label for="reg-goal">Daily Focus Goal (minutes)</label>
+          <input id="reg-goal" type="number" min="30" max="720" value="180" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Create Student Account</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- App View -->
+  <div id="app-view" class="app-shell hidden">
+    <header class="topbar">
+      <div class="brand-row">
+        <div class="brand-mark">SS</div>
+        <div>
+          <div class="brand-name">StudySync</div>
+          <div class="brand-sub">Exam &amp; Revision Command Center</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="open-subject-modal" class="btn btn-secondary" type="button">+ Subject</button>
+        <button id="open-topic-modal" class="btn btn-secondary" type="button">+ Topic</button>
+        <button id="open-session-modal" class="btn btn-primary" type="button">+ Log Session</button>
+        <div class="user-chip">
+          <span id="user-name" class="user-name">Student</span>
+          <button id="logout-btn" class="btn btn-ghost btn-sm" type="button">Log out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-wrap">
+      <!-- KPI Strip -->
+      <section class="kpi-grid">
+        <article class="kpi-card">
+          <span class="kpi-label">Today's Focus</span>
+          <strong id="kpi-today" class="kpi-value">0 min</strong>
+          <span id="kpi-goal-sub" class="kpi-sub">Goal: 180 min</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Study Streak</span>
+          <strong id="kpi-streak" class="kpi-value">0 days</strong>
+          <span class="kpi-sub">Consecutive days logged</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Syllabus Readiness</span>
+          <strong id="kpi-readiness" class="kpi-value">0%</strong>
+          <span id="kpi-topics-summary" class="kpi-sub">0 topics mastered</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Next Exam</span>
+          <strong id="kpi-next-exam" class="kpi-value">—</strong>
+          <span id="kpi-next-subject" class="kpi-sub">Add a subject</span>
+        </article>
+      </section>
+
+      <!-- Main Grid: Daily Plan + Pomodoro Timer -->
+      <section class="grid-two">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>Smart Daily Study Plan</h2>
+              <p class="card-sub">Ranked by exam proximity, weightage, difficulty &amp; spaced repetition</p>
+            </div>
+            <div class="budget-control">
+              <label for="plan-budget">Budget:</label>
+              <select id="plan-budget">
+                <option value="60">1 hr</option>
+                <option value="120">2 hrs</option>
+                <option value="180" selected>3 hrs</option>
+                <option value="240">4 hrs</option>
+                <option value="300">5 hrs</option>
+              </select>
+            </div>
+          </div>
+          <div id="daily-plan-list" class="stack-list"></div>
+        </article>
+
+        <article class="card timer-card">
+          <div class="card-header">
+            <div>
+              <h2>Pomodoro Focus Timer</h2>
+              <p class="card-sub">Focus sessions auto-save to your SQLite study log</p>
+            </div>
+            <div class="preset-row">
+              <button type="button" class="btn btn-secondary btn-sm timer-preset" data-mins="25">25m</button>
+              <button type="button" class="btn btn-secondary btn-sm timer-preset" data-mins="45">45m</button>
+              <button type="button" class="btn btn-secondary btn-sm timer-preset" data-mins="60">60m</button>
+            </div>
+          </div>
+
+          <div class="timer-display" id="timer-display">25:00</div>
+          <div class="field-row" style="margin-bottom:12px;">
+            <div class="field">
+              <label for="timer-subject">Subject</label>
+              <select id="timer-subject"></select>
+            </div>
+            <div class="field">
+              <label for="timer-topic">Topic (optional)</label>
+              <select id="timer-topic"></select>
+            </div>
+          </div>
+          <div class="timer-actions">
+            <button id="timer-toggle" class="btn btn-primary" type="button">Start Focus</button>
+            <button id="timer-reset" class="btn btn-secondary" type="button">Reset</button>
+            <button id="timer-save" class="btn btn-secondary" type="button">Log Elapsed</button>
+          </div>
+        </article>
+      </section>
+
+      <!-- Subjects + 7-Day Activity -->
+      <section class="grid-two">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>Exam Subjects &amp; Readiness</h2>
+              <p class="card-sub">Countdown, target hours, and topic mastery progress</p>
+            </div>
+          </div>
+          <div id="subjects-list" class="stack-list"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2>7-Day Study Activity</h2>
+              <p class="card-sub">Daily focused minutes across the last week</p>
+            </div>
+          </div>
+          <div id="week-chart" class="week-chart"></div>
+          <h3 style="margin:18px 0 10px;font-size:0.95rem;">Recent Study Sessions</h3>
+          <div id="sessions-list" class="stack-list"></div>
+        </article>
+      </section>
+
+      <!-- Syllabus Topics Table -->
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2>Syllabus Topics &amp; Confidence Tracker</h2>
+            <p class="card-sub">Update mastery status to dynamically re-prioritize your study queue</p>
+          </div>
+          <select id="topic-filter-subject" class="filter-select">
+            <option value="all">All Subjects</option>
+          </select>
+        </div>
+        <div id="topics-list" class="topics-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: Add Subject -->
+  <div id="subject-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Add Exam Subject</h3>
+        <button class="icon-close" data-close="subject-modal" type="button">&times;</button>
+      </div>
+      <form id="subject-form" class="stack-form">
+        <div class="field">
+          <label for="sub-name">Subject Name</label>
+          <input id="sub-name" type="text" required minlength="2" placeholder="e.g. Software Engineering" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="sub-code">Course Code</label>
+            <input id="sub-code" type="text" placeholder="CS302" />
+          </div>
+          <div class="field">
+            <label for="sub-color">Tag Color</label>
+            <input id="sub-color" type="color" value="#4f46e5" style="height:42px;padding:4px;" />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="sub-exam-date">Exam Date</label>
+            <input id="sub-exam-date" type="date" required />
+          </div>
+          <div class="field">
+            <label for="sub-hours">Target Hours</label>
+            <input id="sub-hours" type="number" min="1" max="200" value="20" required />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" data-close="subject-modal" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Save Subject</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add Topic -->
+  <div id="topic-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Add Syllabus Topic</h3>
+        <button class="icon-close" data-close="topic-modal" type="button">&times;</button>
+      </div>
+      <form id="topic-form" class="stack-form">
+        <div class="field">
+          <label for="top-subject">Subject</label>
+          <select id="top-subject" required></select>
+        </div>
+        <div class="field">
+          <label for="top-title">Topic Title</label>
+          <input id="top-title" type="text" required minlength="2" placeholder="e.g. Deadlock Prevention & Recovery" />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="top-diff">Difficulty (1-5)</label>
+            <input id="top-diff" type="number" min="1" max="5" value="3" required />
+          </div>
+          <div class="field">
+            <label for="top-weight">Weightage (%)</label>
+            <input id="top-weight" type="number" min="1" max="100" value="20" required />
+          </div>
+          <div class="field">
+            <label for="top-est">Est. Mins</label>
+            <input id="top-est" type="number" min="15" max="240" value="45" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="top-conf">Current Confidence</label>
+          <select id="top-conf">
+            <option value="Not Started">Not Started</option>
+            <option value="Learning">Learning</option>
+            <option value="Confident">Confident</option>
+            <option value="Mastered">Mastered</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" data-close="topic-modal" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Add Topic</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Log Study Session -->
+  <div id="session-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Log Study Session</h3>
+        <button class="icon-close" data-close="session-modal" type="button">&times;</button>
+      </div>
+      <form id="session-form" class="stack-form">
+        <div class="field">
+          <label for="ses-subject">Subject</label>
+          <select id="ses-subject" required></select>
+        </div>
+        <div class="field">
+          <label for="ses-topic">Topic (optional)</label>
+          <select id="ses-topic"></select>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="ses-mins">Duration (minutes)</label>
+            <input id="ses-mins" type="number" min="1" max="600" value="45" required />
+          </div>
+          <div class="field">
+            <label for="ses-type">Session Type</label>
+            <select id="ses-type">
+              <option value="Focus">Focus</option>
+              <option value="Revision">Revision</option>
+              <option value="Mock Test">Mock Test</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="ses-notes">Notes (optional)</label>
+          <input id="ses-notes" type="text" placeholder="Key formulas or problems solved" />
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" data-close="session-modal" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Log Session</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

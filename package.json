@@ -1,0 +1,26 @@
+{
+  "name": "studysync-exam-planner",
+  "version": "1.0.0",
+  "description": "Full-stack smart exam & revision planner with spaced-repetition priority scheduling, Pomodoro focus timer, and SQLite study analytics.",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "seed": "node src/db/seed.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "keywords": [
+    "study-planner",
+    "pomodoro",
+    "spaced-repetition",
+    "full-stack",
+    "nodejs",
+    "express",
+    "sqlite"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
